@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APK Store - Raouf Rajpoot</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0a0e1a; --bg2: #111827; --glass: rgba(15,23,42,0.7);
+            --border: rgba(255,255,255,0.08); --text: #fff; --text2: #94a3b8; --text3: #64748b;
+            --accent: #3b82f6; --accent2: #2563eb; --success: #22c55e; --purple: #8b5cf6;
+            --wa: #25D366; --radius: 16px; --rsm: 10px; --shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+        body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 30% 40%, rgba(59,130,246,0.08) 0%, transparent 40%), radial-gradient(circle at 70% 60%, rgba(139,92,246,0.06) 0%, transparent 40%); pointer-events: none; z-index: 0; }
+        .glass { background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .loading { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; transition: 0.5s; }
+        .loading.hide { opacity: 0; pointer-events: none; }
+        .loader { text-align: center; }
+        .loader i { font-size: 60px; margin-bottom: 20px; animation: pulse 1.5s infinite; color: var(--wa); }
+        .loader h2 { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .loader p { color: var(--text3); margin-top: 8px; }
+        .loader .bar { width: 200px; height: 4px; background: var(--bg2); border-radius: 4px; margin: 20px auto; overflow: hidden; }
+        .loader .bar div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); width: 100%; animation: bar 2s ease; }
+        @keyframes bar { 0% { width: 0; } 100% { width: 100%; } }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: rgba(10,14,26,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand i { font-size: 24px; color: var(--wa); }
+        .brand h3 { font-size: 16px; font-weight: 700; }
+        .nav-search { display: flex; align-items: center; background: var(--bg2); border-radius: var(--rsm); padding: 8px 16px; width: 300px; max-width: 100%; border: 1px solid var(--border); }
+        .nav-search i { color: var(--text3); margin-right: 10px; }
+        .nav-search input { background: transparent; border: none; color: #fff; width: 100%; outline: none; font-size: 14px; }
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .wa-btn { background: var(--wa); color: #fff; border: none; padding: 8px 18px; border-radius: var(--rsm); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: inherit; transition: 0.3s; }
+        .wa-btn:hover { background: #1da851; }
+        .content { padding: 24px; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+        .wa-card { display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-radius: var(--radius); margin-bottom: 24px; flex-wrap: wrap; }
+        .wa-card .wi { width: 50px; height: 50px; border-radius: 12px; background: rgba(37,211,102,0.15); display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--wa); }
+        .wa-card .winfo { flex: 1; min-width: 150px; }
+        .wa-card .winfo h3 { font-size: 16px; font-weight: 700; }
+        .wa-card .winfo p { font-size: 13px; color: var(--text3); }
+        .filters { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .filter { padding: 8px 20px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-size: 13px; font-weight: 500; font-family: inherit; transition: 0.3s; }
+        .filter:hover { border-color: var(--accent); color: var(--accent); }
+        .filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+        .chip { padding: 6px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--border); font-size: 12px; color: var(--text2); cursor: pointer; transition: 0.3s; font-family: inherit; }
+        .chip:hover, .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .sec-title { font-size: 20px; font-weight: 700; margin: 30px 0 16px; display: flex; align-items: center; gap: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px; }
+        .card { padding: 16px; border-radius: var(--radius); text-align: center; transition: 0.3s; cursor: pointer; }
+        .card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(59,130,246,0.15); }
+        .card img { width: 80px; height: 80px; border-radius: 18px; object-fit: cover; margin: 0 auto 12px; background: var(--bg2); display: block; }
+        .card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .card p { font-size: 12px; color: var(--text3); }
+        .tbadge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; margin-top: 8px; }
+        .tbadge.free { background: rgba(34,197,94,0.15); color: var(--success); }
+        .tbadge.paid { background: rgba(245,158,11,0.15); color: #eab308; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+        .modal-box { width: 100%; max-width: 700px; border-radius: var(--radius); max-height: 90vh; overflow-y: auto; }
+        .modal-hdr { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+        .modal-hdr h2 { font-size: 18px; font-weight: 700; }
+        .modal-close { background: transparent; border: none; color: var(--text3); font-size: 20px; cursor: pointer; }
+        .modal-body { padding: 20px 24px; }
+        .modal-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .dicon { width: 100px; height: 100px; border-radius: 20px; object-fit: cover; margin: 0 auto; display: block; }
+        .dshots { display: flex; gap: 10px; overflow-x: auto; padding: 8px 0; }
+        .dshots img { height: 180px; border-radius: 10px; object-fit: cover; }
+        .dinfo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .dinfo div { background: var(--glass); padding: 10px 14px; border-radius: 8px; }
+        .dinfo label { font-size: 11px; color: var(--text3); display: block; }
+        .dinfo span { font-size: 14px; font-weight: 600; }
+        .ddesc { background: var(--glass); padding: 14px; border-radius: 8px; font-size: 14px; line-height: 1.7; color: var(--text2); }
+
+        .btn { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; padding: 10px 24px; border-radius: var(--rsm); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; font-family: inherit; text-decoration: none; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59,130,246,0.3); }
+        .btn2 { background: var(--glass); color: var(--text); border: 1px solid var(--border); padding: 10px 24px; border-radius: var(--rsm); font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; text-decoration: none; }
+        .btn2:hover { background: rgba(255,255,255,0.1); }
+        .btn-wa { background: var(--wa); color: #fff; border: none; padding: 10px 24px; border-radius: var(--rsm); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; text-decoration: none; }
+        .btn-wa:hover { background: #1da851; }
+
+        .pay-qr { width: 200px; height: 200px; object-fit: contain; margin: 0 auto 16px; display: block; border-radius: 12px; background: #fff; padding: 10px; }
+        .pay-info { text-align: center; }
+        .pay-info p { margin: 8px 0; font-size: 14px; }
+        .pay-info strong { color: var(--accent); }
+        .pay-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+
+        footer { text-align: center; padding: 20px; color: var(--text3); font-size: 13px; border-top: 1px solid var(--border); margin-top: 30px; }
+        .fixed-wa { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--wa); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 4px 20px rgba(37,211,102,0.4); cursor: pointer; z-index: 50; animation: waPulse 2s infinite; }
+        .fixed-wa:hover { transform: scale(1.1); }
+        @keyframes waPulse { 0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,0.4); } 50% { box-shadow: 0 4px 40px rgba(37,211,102,0.7); } }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--text3); border-radius: 3px; }
+        @media (max-width:768px) { nav { padding: 10px 16px; } .nav-search { width: 100%; order: 3; } .grid { grid-template-columns: repeat(2,1fr); } .dinfo { grid-template-columns: 1fr; } .wa-card { flex-direction: column; text-align: center; } }
+        @media (max-width:480px) { .grid { grid-template-columns: 1fr; } .content { padding: 16px; } }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loading">
+        <div class="loader">
+            <i class="fas fa-store"></i>
+            <h2>APK Store</h2>
+            <p>Loading amazing apps...</p>
+            <div class="bar"><div></div></div>
+        </div>
+    </div>
+
+    <nav class="glass">
+        <div class="brand"><i class="fas fa-store"></i><h3>APK Store - Raouf Rajpoot</h3></div>
+        <div class="nav-search"><i class="fas fa-search"></i><input type="text" id="pubSearch" placeholder="Search apps..." oninput="renderAll()"></div>
+        <div class="nav-right"><button class="wa-btn" onclick="openWA()"><i class="fab fa-whatsapp"></i> Join Channel</button></div>
+    </nav>
+
+    <div class="content">
+        <div class="wa-card glass">
+            <div class="wi"><i class="fab fa-whatsapp"></i></div>
+            <div class="winfo"><h3>Raouf Rajpoot Official</h3><p>Join our WhatsApp Channel for latest APK updates</p></div>
+            <button class="wa-btn" onclick="openWA()"><i class="fab fa-whatsapp"></i> Join Now</button>
+        </div>
+
+        <div class="filters">
+            <button class="filter active" onclick="setF('all')">All</button>
+            <button class="filter" onclick="setF('free')">Free</button>
+            <button class="filter" onclick="setF('paid')">Premium</button>
+        </div>
+        <div class="chips" id="chips"></div>
+
+        <h2 class="sec-title"><i class="fas fa-free-code-camp"></i> Free Apps</h2>
+        <div class="grid" id="freeGrid"></div>
+        <h2 class="sec-title"><i class="fas fa-crown"></i> Premium Apps</h2>
+        <div class="grid" id="paidGrid"></div>
+    </div>
+
+    <div id="detModal" class="modal">
+        <div class="modal-box glass">
+            <div class="modal-hdr"><h2 id="detTitle">Details</h2><button class="modal-close" onclick="closeDet()"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body" id="detBody"></div>
+            <div class="modal-foot" id="detFoot"></div>
+        </div>
+    </div>
+
+    <div id="payModal" class="modal">
+        <div class="modal-box glass">
+            <div class="modal-hdr"><h2><i class="fas fa-credit-card"></i> Payment</h2><button class="modal-close" onclick="closePay()"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body" id="payBody"></div>
+        </div>
+    </div>
+
+    <footer>Prove By Raouf Rajpoot &copy; 2026</footer>
+    <div class="fixed-wa" onclick="openWA()"><i class="fab fa-whatsapp"></i></div>
+
+    <script>
+        const KEY = 'apkStoreDB';
+        let db = { apps: [], settings: { whatsapp: '', phone: '', jazzcash: '', easypaisa: '', qrCode: '' } };
+        function loadDB() { try { const d = localStorage.getItem(KEY); if (d) { const p = JSON.parse(d); db.apps = p.apps || []; db.settings = { ...db.settings, ...(p.settings || {}) }; } } catch(e) {} }
+
+        let filter = 'all', catFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDB();
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hide');
+                setTimeout(() => document.getElementById('loading').style.display = 'none', 500);
+            }, 1500);
+            document.getElementById('pubSearch').addEventListener('input', renderAll);
+            renderAll(); renderChips();
+        });
+
+        function renderAll() {
+            const q = (document.getElementById('pubSearch').value || '').toLowerCase();
+            let apps = db.apps.filter(a => !a.hidden);
+            if (q) apps = apps.filter(a => a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q));
+            if (filter === 'free') apps = apps.filter(a => a.type === 'free');
+            else if (filter === 'paid') apps = apps.filter(a => a.type === 'paid');
+            if (catFilter !== 'all') apps = apps.filter(a => a.category === catFilter);
+            renderGrid('freeGrid', apps.filter(a => a.type === 'free'));
+            renderGrid('paidGrid', apps.filter(a => a.type === 'paid'));
+        }
+
+        function renderGrid(id, apps) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (!apps.length) { el.innerHTML = '<p style="color:var(--text3);grid-column:1/-1;text-align:center;padding:30px;">No apps found.</p>'; return; }
+            el.innerHTML = apps.map(a => `
+                <div class="card glass" onclick="showDet('${a.id}')">
+                    <img src="${a.icon||'https://via.placeholder.com/80'}" onerror="this.src='https://via.placeholder.com/80'" alt="${a.name}">
+                    <h4>${a.name}</h4>
+                    <p>v${a.version||'1.0'} | ${a.size||'N/A'}</p>
+                    <span class="tbadge ${a.type}">${a.type==='free'?'Free':'₹'+a.price}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderChips() {
+            const el = document.getElementById('chips');
+            if (!el) return;
+            const cats = [...new Set(db.apps.filter(a => !a.hidden).map(a => a.category))];
+            el.innerHTML = '<span class="chip '+(catFilter==='all'?'active':'')+'" onclick="setChip(\'all\')">All</span>' +
+                cats.map(c => `<span class="chip ${catFilter===c?'active':''}" onclick="setChip('${c}')">${c}</span>`).join('');
+        }
+
+        function setF(f) { filter = f; document.querySelectorAll('.filter').forEach(el => el.classList.toggle('active', el.textContent.toLowerCase()===f||(f==='all'&&el.textContent==='All')||(f==='free'&&el.textContent==='Free')||(f==='paid'&&el.textContent==='Premium'))); renderAll(); }
+        function setChip(c) { catFilter = c; document.querySelectorAll('.chip').forEach(el => el.classList.toggle('active', el.textContent===c||(c==='all'&&el.textContent==='All'))); renderAll(); }
+        function openWA() { window.open('https://whatsapp.com/channel/0029VbBPm871Hsq0ge7UBR1Z', '_blank'); }
+
+        function showDet(id) {
+            const a = db.apps.find(x => x.id === id);
+            if (!a) return;
+            document.getElementById('detTitle').textContent = a.name;
+            document.getElementById('detBody').innerHTML = `
+                <img src="${a.icon||'https://via.placeholder.com/100'}" class="dicon" onerror="this.src='https://via.placeholder.com/100'">
+                <h3 style="text-align:center;margin-top:10px;">${a.name}</h3>
+                ${a.screenshots&&a.screenshots.length?`<div class="dshots">${a.screenshots.map(s=>'<img src="'+s+'" onerror="this.style.display=\'none\'">').join('')}</div>`:''}
+                <div class="dinfo" style="margin-top:12px;">
+                    <div><label>Version</label><span>${a.version||'1.0'}</span></div>
+                    <div><label>Size</label><span>${a.size||'N/A'}</span></div>
+                    <div><label>Category</label><span>${a.category||'Other'}</span></div>
+                    <div><label>Type</label><span>${a.type==='free'?'Free':'Paid - ₹'+a.price}</span></div>
+                    <div><label>Downloads</label><span>${a.downloads||0}</span></div>
+                </div>
+                ${a.description?`<div class="ddesc" style="margin-top:12px;">${a.description}</div>`:''}
+            `;
+            const f = document.getElementById('detFoot');
+            if (a.type === 'free') {
+                f.innerHTML = `<a href="${a.downloadUrl}" class="btn" target="_blank" onclick="trackDL('${a.id}')"><i class="fas fa-download"></i> Download Now</a>`;
+            } else {
+                f.innerHTML = `<button class="btn" onclick="showPay('${a.id}')"><i class="fas fa-shopping-cart"></i> Buy Now - ₹${a.price}</button>`;
+            }
+            document.getElementById('detModal').style.display = 'flex';
+        }
+
+        function closeDet() { document.getElementById('detModal').style.display = 'none'; }
+        function closePay() { document.getElementById('payModal').style.display = 'none'; }
+
+        function trackDL(id) { const a = db.apps.find(x => x.id === id); if (a) { a.downloads = (a.downloads||0)+1; localStorage.setItem(KEY, JSON.stringify(db)); } }
+
+        function showPay(id) {
+            const a = db.apps.find(x => x.id === id);
+            if (!a) return;
+            const s = db.settings;
+            closeDet();
+            document.getElementById('payBody').innerHTML = `
+                <div class="pay-info">
+                    ${s.qrCode?`<img src="${s.qrCode}" class="pay-qr" onerror="this.style.display='none'" alt="QR">`:''}
+                    <h3 style="margin-bottom:8px;">${a.name}</h3>
+                    <p style="font-size:18px;"><strong>Price: ₹${a.price}</strong></p>
+                    <hr style="border-color:var(--border);margin:14px 0;">
+                    ${s.jazzcash?`<p>💳 JazzCash: <strong>${s.jazzcash}</strong></p>`:''}
+                    ${s.easypaisa?`<p>💳 EasyPaisa: <strong>${s.easypaisa}</strong></p>`:''}
+                    ${s.phone?`<p>📞 Phone: <strong>${s.phone}</strong></p>`:''}
+                    <p style="color:var(--text3);font-size:12px;margin-top:10px;">After payment send screenshot on WhatsApp</p>
+                    <div class="pay-btns">
+                        ${s.whatsapp?`<a href="https://wa.me/${s.whatsapp.replace(/[^0-9]/g,'')}?text=I%20have%20paid%20for%20${encodeURIComponent(a.name)}" target="_blank" class="btn-wa"><i class="fab fa-whatsapp"></i> Send Screenshot</a>`:''}
+                        ${s.whatsapp?`<a href="https://wa.me/${s.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" class="btn2"><i class="fab fa-whatsapp"></i> Contact</a>`:''}
+                        <a href="${a.downloadUrl}" target="_blank" class="btn" onclick="trackDL('${a.id}')"><i class="fas fa-download"></i> Download</a>
+                    </div>
+                </div>
+            `;
+            document.getElementById('payModal').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
